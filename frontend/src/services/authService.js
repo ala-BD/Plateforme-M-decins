@@ -15,5 +15,14 @@ export const authService = {
     const response = await api.get('/auth/me');
     return response.data;
   },
+
+  uploadPhoto: async (formData) => {
+    const response = await api.post('/auth/upload-photo', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  },
 };
 

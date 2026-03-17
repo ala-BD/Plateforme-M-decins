@@ -17,6 +17,7 @@ import AdminSubscriptions from './pages/AdminSubscriptions';
 import AdminNotifications from './pages/AdminNotifications';
 
 import useAuthStore from './store/authStore';
+import { ToastProvider } from './context/ToastContext';
 
 const ProtectedRoute = ({ children, allowedRoles }) => {
   const { user, token } = useAuthStore();
@@ -34,46 +35,45 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        {/* Page d'accueil */}
-        <Route path="/" element={<Home />} />
-        
-        {/* Portail Public (Patient) */}
-        <Route path="/choisir-medecin" element={<SelectDoctor />} />
-        <Route path="/prendre-rdv" element={<SelectDoctor />} />
-        <Route path="/prendre-rdv/:cabinetId" element={<PatientBooking />} />
-        
-        {/* Authentification */}
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+    <ToastProvider>
+      <BrowserRouter>
+        <Routes>
+          {/* Page publique */}
+          <Route path="/" element={<Home />} />
+          <Route path="/choisir-medecin" element={<SelectDoctor />} />
+          <Route path="/booking/:cabinetId" element={<PatientBooking />} />
 
-        {/* Espace Médecin / Secrétaire */}
-        <Route path="/dashboard" element={
-          <ProtectedRoute allowedRoles={['medecin', 'secretaire']}>
-            <DashboardLayout />
-          </ProtectedRoute>
-        }>
-          <Route index element={<Dashboard />} />
-          <Route path="calendar" element={<Calendar />} />
-          <Route path="patients" element={<Patients />} />
-          <Route path="settings" element={<Settings />} />
-        </Route>
+          {/* Authentification */}
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
 
-        {/* Espace Administrateur SaaS */}
-        <Route path="/admin" element={
-          <ProtectedRoute allowedRoles={['admin']}>
-            <AdminLayout />
-          </ProtectedRoute>
-        }>
-          <Route index element={<AdminDashboard />} />
-          <Route path="medecins" element={<AdminMedecins />} />
-          <Route path="abonnements" element={<AdminSubscriptions />} />
-          <Route path="notifications" element={<AdminNotifications />} />
-        </Route>
+          {/* Espace Médecin / Secrétaire */}
+          <Route path="/dashboard" element={
+            <ProtectedRoute allowedRoles={['medecin', 'secretaire']}>
+              <DashboardLayout />
+            </ProtectedRoute>
+          }>
+            <Route index element={<Dashboard />} />
+            <Route path="calendar" element={<Calendar />} />
+            <Route path="patients" element={<Patients />} />
+            <Route path="settings" element={<Settings />} />
+          </Route>
 
-      </Routes>
-    </BrowserRouter>
+          {/* Espace Administrateur SaaS */}
+          <Route path="/admin" element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <AdminLayout />
+            </ProtectedRoute>
+          }>
+            <Route index element={<AdminDashboard />} />
+            <Route path="medecins" element={<AdminMedecins />} />
+            <Route path="abonnements" element={<AdminSubscriptions />} />
+            <Route path="notifications" element={<AdminNotifications />} />
+          </Route>
+
+        </Routes>
+      </BrowserRouter>
+    </ToastProvider>
   );
 }
 

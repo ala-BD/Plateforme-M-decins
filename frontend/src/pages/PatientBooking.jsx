@@ -4,10 +4,12 @@ import { Calendar as CalendarIcon, Clock, User, Phone, CheckCircle, FileText, Ar
 import { format, addDays } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { publicService } from '../services/publicService';
+import { useToast } from '../context/ToastContext';
 
 const PatientBooking = () => {
   const navigate = useNavigate();
   const { cabinetId } = useParams();
+  const { success, error } = useToast();
   
   const [selectedCabinetId, setSelectedCabinetId] = useState(cabinetId || null);
   const [cabinet, setCabinet] = useState(null);
@@ -52,7 +54,7 @@ const PatientBooking = () => {
       setCabinet(data);
     } catch (error) {
       console.error('Erreur lors du chargement du cabinet:', error);
-      alert('Cabinet non trouvé. Redirection vers la sélection...');
+      error('Cabinet non trouvé. Redirection vers la sélection...');
       navigate('/choisir-medecin');
     } finally {
       setLoadingCabinet(false);
@@ -85,7 +87,7 @@ const PatientBooking = () => {
       await publicService.createAppointment(formData);
       setStep(4);
     } catch (error) {
-      alert(error.response?.data?.message || 'Erreur lors de la prise de rendez-vous');
+      error(error.response?.data?.message || 'Erreur lors de la prise de rendez-vous');
     } finally {
       setLoading(false);
     }

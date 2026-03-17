@@ -32,3 +32,13 @@ backend/dist/
 .idea/
 *.swp
 *.swo
+
+# Vite
+.vite/
+
+# Coverage
+coverage/
+
+# Temporary files
+*.tmp
+*.temp

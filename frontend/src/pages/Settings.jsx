@@ -1,11 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { Save, Clock, Building, Bell, Calendar, Shield, Smartphone, Globe, Info } from 'lucide-react';
+import { Save, Clock, Building, Bell, Calendar, Shield, Smartphone, Globe, Info, Camera, User } from 'lucide-react';
 import { cabinetService } from '../services/cabinetService';
+import { authService } from '../services/authService';
+import useAuthStore from '../store/authStore';
+import { useToast } from '../context/ToastContext';
 
 const Settings = () => {
   const [cabinet, setCabinet] = useState(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const { user, updateUser } = useAuthStore();
+  const { success, error, warning } = useToast();
   const [formData, setFormData] = useState({
     nom: '',
     adresse: '',
@@ -41,7 +47,7 @@ const Settings = () => {
         rappel2h: data.rappel2h !== false
       });
     } catch (error) {
-      alert('Erreur lors du chargement des paramètres');
+      error('Erreur lors du chargement des paramètres');
     } finally {
       setLoading(false);
     }
@@ -52,10 +58,10 @@ const Settings = () => {
     setSaving(true);
     try {
       await cabinetService.updateCabinet(formData);
-      alert('Paramètres sauvegardés avec succès');
+      success('Paramètres sauvegardés avec succès');
       await loadCabinet();
     } catch (error) {
-      alert(error.response?.data?.message || 'Erreur lors de la sauvegarde');
+      error(error.response?.data?.message || 'Erreur lors de la sauvegarde');
     } finally {
       setSaving(false);
     }
@@ -65,6 +71,41 @@ const Settings = () => {
     const newHoraires = [...formData.horaires];
     newHoraires[index] = { ...newHoraires[index], [field]: value };
     setFormData({ ...formData, horaires: newHoraires });
+  };
+
+  const handlePhotoUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // Vérifier le type de fichier
+    if (!file.type.startsWith('image/')) {
+      warning('Veuillez sélectionner une image valide');
+      return;
+    }
+
+    // Vérifier la taille (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      warning('L\'image ne doit pas dépasser 5MB');
+      return;
+    }
+
+    setUploadingPhoto(true);
+    try {
+      const formData = new FormData();
+      formData.append('photo', file);
+
+      const response = await authService.uploadPhoto(formData);
+      
+      // Mettre à jour l'utilisateur dans le store
+      updateUser(response.user);
+      
+      success('Photo de profil mise à jour avec succès');
+    } catch (error) {
+      console.error('Erreur upload photo:', error);
+      error('Erreur lors du téléchargement de la photo');
+    } finally {
+      setUploadingPhoto(false);
+    }
   };
 
   const joursSemaine = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
@@ -91,6 +132,73 @@ const Settings = () => {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-8">
+        {/* Photo de profil */}
+        <div className="card shadow-xl ring-1 ring-slate-100">
+          <div className="flex items-center gap-3 mb-8 pb-4 border-b border-slate-50">
+            <div className="p-2 bg-indigo-50 rounded-xl text-indigo-600">
+               <User className="w-5 h-5" />
+            </div>
+            <h2 className="text-xl font-bold text-slate-900">Photo de Profil</h2>
+          </div>
+          
+          <div className="flex flex-col sm:flex-row items-center gap-8 p-6">
+            <div className="relative group">
+              <div className="h-32 w-32 rounded-3xl bg-gradient-to-br from-slate-100 to-slate-200 border-4 border-white shadow-2xl overflow-hidden transition-all duration-300 group-hover:shadow-3xl group-hover:scale-105">
+                {user?.photo ? (
+                  <img 
+                    src={`http://localhost:5000${user.photo}`} 
+                    alt="Photo de profil" 
+                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-primary-500 via-indigo-600 to-purple-700 flex items-center justify-center">
+                    <span className="text-white text-3xl font-bold tracking-wide">
+                      {user?.nom?.[0]}{user?.prenom?.[0]}
+                    </span>
+                  </div>
+                )}
+              </div>
+              <label className="absolute -bottom-3 -right-3 bg-gradient-to-r from-primary-600 to-indigo-600 text-white p-3 rounded-full cursor-pointer hover:from-primary-700 hover:to-indigo-700 transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-110">
+                <Camera className="w-5 h-5" />
+                <input 
+                  type="file" 
+                  className="hidden" 
+                  accept="image/*"
+                  onChange={handlePhotoUpload}
+                  disabled={uploadingPhoto}
+                />
+              </label>
+              {user?.photo && (
+                <div className="absolute -top-2 -right-2 bg-emerald-500 text-white p-2 rounded-full shadow-lg">
+                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                  </svg>
+                </div>
+              )}
+            </div>
+            
+            <div className="flex-1 text-center sm:text-left space-y-4">
+              <div className="space-y-2">
+                <h3 className="text-xl font-bold text-slate-900 bg-gradient-to-r from-primary-600 to-indigo-600 bg-clip-text text-transparent">
+                  Personnalisez votre profil
+                </h3>
+                <p className="text-sm text-slate-600 leading-relaxed max-w-md">
+                  Ajoutez une photo professionnelle pour personnaliser votre expérience et créer un lien de confiance avec vos patients.
+                </p>
+              </div>
+              
+             
+              
+              {uploadingPhoto && (
+                <div className="flex items-center gap-3 text-primary-600 bg-primary-50 px-4 py-3 rounded-xl border border-primary-100">
+                  <div className="animate-spin h-5 w-5 border-2 border-primary-600 border-t-transparent rounded-full"></div>
+                  <span className="text-sm font-medium">Téléchargement en cours...</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
         {/* Informations générales */}
         <div className="card shadow-xl ring-1 ring-slate-100">
           <div className="flex items-center gap-3 mb-8 pb-4 border-b border-slate-50">

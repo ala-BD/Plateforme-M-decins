@@ -41,6 +41,10 @@ const userSchema = new mongoose.Schema({
   isApproved: {
     type: Boolean,
     default: false // Pour l'approbation admin
+  },
+  photo: {
+    type: String,
+    default: null // URL de la photo de profil
   }
 }, {
   timestamps: true

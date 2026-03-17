@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Stethoscope, Mail, Lock, User, Phone, Building, MapPin, FileText, ArrowLeft } from 'lucide-react';
 import useAuthStore from '../store/authStore';
+import { useToast } from '../context/ToastContext';
 
 const Register = () => {
   const navigate = useNavigate();
   const { register, loading } = useAuthStore();
+  const { success, error: showError } = useToast();
   const [error, setError] = useState('');
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
@@ -88,11 +90,11 @@ const Register = () => {
 
       // Afficher le message de succès
       if (response?.message) {
-        alert(response.message);
+        success(response.message);
       }
 
       // Rediriger selon le rôle
-      const user = JSON.parse(localStorage.getItem('user'));
+      const user = JSON.parse(sessionStorage.getItem('user'));
       if (user?.role === 'admin') {
         navigate('/admin');
       } else if (user?.isApproved) {

@@ -1,5 +1,5 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import { Database, ShieldAlert, Users, LayoutDashboard, LogOut, Terminal, Cpu, Globe } from 'lucide-react';
+import { Database, ShieldAlert, Users, LayoutDashboard, LogOut, Terminal, Cpu, Globe, Stethoscope } from 'lucide-react';
 import clsx from 'clsx';
 
 const navigation = [
@@ -19,11 +19,10 @@ const AdminLayout = () => {
         <div className="flex-1 flex flex-col pt-10 pb-4 overflow-y-auto">
           <div className="flex items-center gap-3 px-8 mb-12">
             <div className="h-10 w-10 bg-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/20">
-               <ShieldAlert className="text-white w-6 h-6" />
+               <Stethoscope className="text-white w-6 h-6" />
             </div>
             <div>
-               <span className="text-xl font-black text-white tracking-widest block leading-none">CORE</span>
-               <span className="text-[10px] font-bold text-slate-500 tracking-[0.3em] uppercase">Enterprise</span>
+               <span className="text-xl font-black text-white tracking-widest block leading-none">MediConnect</span>
             </div>
           </div>
 
@@ -85,14 +84,12 @@ const AdminLayout = () => {
       {/* Main content Admin */}
       <div className="lg:pl-72 flex flex-col flex-1">
         <header className="h-20 border-b border-slate-800 px-8 flex items-center justify-between sticky top-0 bg-slate-950/80 backdrop-blur-xl z-20">
-           <div className="flex items-center gap-4 text-slate-500">
-              <Terminal className="w-5 h-5" />
-              <span className="text-xs font-mono font-bold tracking-widest">v2.4.0_STABLE</span>
+           <div className="flex items-center gap-4">
            </div>
            <div className="flex items-center gap-4">
               <div className="text-right">
                  <p className="text-xs font-black text-white">ROOT_ADMIN</p>
-                 <p className="text-[10px] font-bold text-indigo-400 uppercase tracking-widest">Niveau 10</p>
+                 <p className="text-[10px] font-bold text-indigo-400 uppercase tracking-widest">admin@mediconnect.com</p>
               </div>
               <div className="h-10 w-10 rounded-full bg-slate-800 border-2 border-indigo-500/30 flex items-center justify-center font-black text-indigo-400">A</div>
            </div>

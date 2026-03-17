@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { Calendar, Users, Settings, LayoutDashboard, LogOut, Stethoscope, Search, Bell, Menu, X } from 'lucide-react';
 import clsx from 'clsx';
+import useAuthStore from '../store/authStore';
 
 const navigation = [
   { name: 'Tableau de bord', href: '/dashboard', icon: LayoutDashboard },
@@ -13,6 +14,7 @@ const navigation = [
 const DashboardLayout = () => {
   const location = useLocation();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const { user } = useAuthStore();
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] flex font-sans">
@@ -120,10 +122,24 @@ const DashboardLayout = () => {
             <div className="h-10 w-px bg-slate-100 hidden sm:block"></div>
             <div className="flex items-center gap-3">
               <div className="text-right hidden sm:block">
-                <p className="text-sm font-black text-slate-900 leading-none">Dr. Administrateur</p>
+                <p className="text-sm font-black text-slate-900 leading-none">Dr. {user?.prenom} {user?.nom}</p>
                 <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Compte Vérifié</p>
               </div>
-              <div className="h-10 w-10 rounded-2xl bg-slate-200 border-2 border-white shadow-sm overflow-hidden bg-[url('https://ui-avatars.com/api/?name=Doctor&background=0D8ABC&color=fff')] bg-cover"></div>
+              <div className="h-10 w-10 rounded-2xl bg-slate-200 border-2 border-white shadow-sm overflow-hidden">
+                {user?.photo ? (
+                  <img 
+                    src={`http://localhost:5000${user.photo}`} 
+                    alt="Photo de profil" 
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-primary-500 to-indigo-600 flex items-center justify-center">
+                    <span className="text-white text-sm font-bold">
+                      {user?.nom?.[0]}{user?.prenom?.[0]}
+                    </span>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </header>

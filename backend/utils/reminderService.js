@@ -15,9 +15,16 @@ try {
  */
 const sendSMS = async (telephone, message, options = {}) => {
   try {
+    // Utilisation des variables d'environnement
     const accountSid = process.env.TWILIO_ACCOUNT_SID;
     const authToken = process.env.TWILIO_AUTH_TOKEN;
     const fromNumber = process.env.TWILIO_WHATSAPP_NUMBER;
+
+    console.log('🔍 Vérification configuration Twilio:');
+    console.log('- Account SID:', accountSid ? '✅ Configuré' : '❌ Manquant');
+    console.log('- Auth Token:', authToken ? '✅ Configuré' : '❌ Manquant');
+    console.log('- WhatsApp Number:', fromNumber ? '✅ Configuré' : '❌ Manquant');
+    console.log('- Package Twilio:', twilio ? '✅ Installé' : '❌ Non installé');
 
     if (accountSid && authToken && fromNumber && twilio) {
       const client = twilio(accountSid, authToken);
@@ -55,14 +62,21 @@ const sendSMS = async (telephone, message, options = {}) => {
       console.log(`📡 Envoi WhatsApp vers ${formattedTo} (${options.templateSid ? 'Template' : 'Texte libre'})`);
 
       const response = await client.messages.create(messageData);
+      console.log(`✅ Message envoyé avec succès. SID: ${response.sid}`);
       return { success: true, messageId: response.sid };
     }
     
     // Simulation si non configuré
-    return { success: true, messageId: `SIM_${Date.now()}` };
+    console.log('⚠️ Configuration Twilio incomplète - Simulation de l\'envoi');
+    return { success: true, messageId: `SIM_${Date.now()}`, simulated: true };
   } catch (error) {
-    console.error('❌ Echec Twilio:', error.message);
-    return { success: false, error: error.message };
+    console.error('❌ Erreur détaillée Twilio:', {
+      message: error.message,
+      code: error.code,
+      status: error.status,
+      moreInfo: error.moreInfo
+    });
+    return { success: false, error: error.message, details: error };
   }
 };
 

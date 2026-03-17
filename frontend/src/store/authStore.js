@@ -2,8 +2,8 @@ import { create } from 'zustand';
 import { authService } from '../services/authService';
 
 const useAuthStore = create((set) => ({
-  user: JSON.parse(localStorage.getItem('user')) || null,
-  token: localStorage.getItem('token') || null,
+  user: JSON.parse(sessionStorage.getItem('user')) || null,
+  token: sessionStorage.getItem('token') || null,
   loading: false,
   error: null,
 
@@ -11,8 +11,8 @@ const useAuthStore = create((set) => ({
     set({ loading: true, error: null });
     try {
       const data = await authService.login(email, password);
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('user', JSON.stringify(data.user));
+      sessionStorage.setItem('token', data.token);
+      sessionStorage.setItem('user', JSON.stringify(data.user));
       set({ user: data.user, token: data.token, loading: false });
       return data;
     } catch (error) {
@@ -25,8 +25,8 @@ const useAuthStore = create((set) => ({
     set({ loading: true, error: null });
     try {
       const data = await authService.register(userData);
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('user', JSON.stringify(data.user));
+      sessionStorage.setItem('token', data.token);
+      sessionStorage.setItem('user', JSON.stringify(data.user));
       set({ user: data.user, token: data.token, loading: false });
       return data; // Retourner les données pour accéder au message
     } catch (error) {
@@ -37,14 +37,14 @@ const useAuthStore = create((set) => ({
   },
 
   logout: () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('user');
     set({ user: null, token: null });
   },
 
   updateUser: (userData) => {
     const updatedUser = { ...useAuthStore.getState().user, ...userData };
-    localStorage.setItem('user', JSON.stringify(updatedUser));
+    sessionStorage.setItem('user', JSON.stringify(updatedUser));
     set({ user: updatedUser });
   },
 }));

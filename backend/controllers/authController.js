@@ -1,11 +1,57 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const Cabinet = require('../models/Cabinet');
+const path = require('path');
 
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET || 'secret_key_change_in_production', {
     expiresIn: '30d'
   });
+};
+
+// Mettre à jour la photo de profil
+exports.updateProfilePhoto = async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ message: 'Aucun fichier fourni' });
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({ message: 'Utilisateur non trouvé' });
+    }
+
+    // Supprimer l'ancienne photo si elle existe
+    if (user.photo) {
+      const oldPhotoPath = path.join(__dirname, '../uploads/profiles', path.basename(user.photo));
+      const fs = require('fs');
+      if (fs.existsSync(oldPhotoPath)) {
+        fs.unlinkSync(oldPhotoPath);
+      }
+    }
+
+    // Mettre à jour avec la nouvelle photo
+    user.photo = `/uploads/profiles/${req.file.filename}`;
+    await user.save();
+
+    res.json({
+      message: 'Photo de profil mise à jour avec succès',
+      photo: user.photo,
+      user: {
+        id: user._id,
+        email: user.email,
+        nom: user.nom,
+        prenom: user.prenom,
+        role: user.role,
+        photo: user.photo,
+        isApproved: user.isApproved,
+        isActive: user.isActive
+      }
+    });
+  } catch (error) {
+    console.error('Erreur upload photo:', error);
+    res.status(500).json({ message: 'Erreur lors du téléchargement de la photo' });
+  }
 };
 
 // Inscription
